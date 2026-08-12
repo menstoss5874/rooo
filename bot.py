@@ -4,13 +4,8 @@ import time
 import os
 from faker import Faker
 
-# Railway-তে আপনি BOT_TOKEN অথবা TELEGRAM_BOT_TOKEN যেকোনো একটি নাম ব্যবহার করতে পারেন
-TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN")
-
-if not TOKEN:
-    print("Error: BOT_TOKEN or TELEGRAM_BOT_TOKEN environment variable is not set!")
-    print("Please go to Railway -> Variables and add a variable named 'BOT_TOKEN'.")
-    exit(1)
+# User's provided token
+TOKEN = "8735632479:AAEVonY0PvEzk9syVhYUwW6PFUaGnFUr9M8"
 
 bot = telebot.TeleBot(TOKEN, parse_mode="Markdown")
 
@@ -199,5 +194,5 @@ def callback_gen(call):
         bot.answer_callback_query(call.id, "Refreshed!")
 
 if __name__ == "__main__":
-    print("Bot is starting...")
+    print("Bot is starting with hardcoded token...")
     bot.infinity_polling()
