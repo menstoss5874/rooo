@@ -2,14 +2,14 @@ import telebot
 import random
 import time
 import os
-import requests
 from faker import Faker
 
-# Railway বা অন্য সার্ভারে চালানোর জন্য Environment Variable থেকে টোকেন নেওয়া হচ্ছে
-TOKEN = os.getenv("BOT_TOKEN")
+# Railway-তে আপনি BOT_TOKEN অথবা TELEGRAM_BOT_TOKEN যেকোনো একটি নাম ব্যবহার করতে পারেন
+TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN")
 
 if not TOKEN:
-    print("Error: BOT_TOKEN environment variable is not set!")
+    print("Error: BOT_TOKEN or TELEGRAM_BOT_TOKEN environment variable is not set!")
+    print("Please go to Railway -> Variables and add a variable named 'BOT_TOKEN'.")
     exit(1)
 
 bot = telebot.TeleBot(TOKEN, parse_mode="Markdown")
@@ -57,8 +57,6 @@ def generate_cc(bin_prefix, count=10):
     return cards
 
 def get_bin_info(bin_num):
-    # Simulating BIN lookup for a professional look
-    # In a real scenario, you'd use an API like binlist.net
     common_bins = {
         "461046": {"vendor": "VISA", "type": "DEBIT", "bank": "JPMORGAN CHASE BANK N.A.", "country": "United States 🇺🇸"},
         "510510": {"vendor": "MASTERCARD", "type": "CREDIT", "bank": "CITIBANK N.A.", "country": "United States 🇺🇸"},
@@ -122,15 +120,26 @@ def handle_fake(message):
     if len(args) > 1:
         country_input = args[1].lower()
     
-    f = get_faker(country_input)
-    name = f.name()
-    gender = random.choice(["Male", "Female"])
-    street = f.street_address()
-    city = f.city()
-    state = f.state()
-    postcode = f.postcode()
-    country_name = country_input.upper() if country_input != "usa" else "United States"
-    phone = f.phone_number()
+    try:
+        f = get_faker(country_input)
+        name = f.name()
+        gender = random.choice(["Male", "Female"])
+        street = f.street_address()
+        city = f.city()
+        state = f.state()
+        postcode = f.postcode()
+        country_name = country_input.upper() if country_input != "usa" else "United States"
+        phone = f.phone_number()
+    except Exception:
+        f = get_faker("usa")
+        name = f.name()
+        gender = random.choice(["Male", "Female"])
+        street = f.street_address()
+        city = f.city()
+        state = f.state()
+        postcode = f.postcode()
+        country_name = "United States"
+        phone = f.phone_number()
     
     user_name = message.from_user.first_name or "User"
     
@@ -190,5 +199,5 @@ def callback_gen(call):
         bot.answer_callback_query(call.id, "Refreshed!")
 
 if __name__ == "__main__":
-    print("Bot is running...")
+    print("Bot is starting...")
     bot.infinity_polling()
